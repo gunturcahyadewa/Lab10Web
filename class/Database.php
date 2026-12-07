@@ -1,3 +1,4 @@
+
 <?php
 /**
  * Class Database: mengelola koneksi MySQLi dan operasi data.
@@ -13,18 +14,20 @@ class Database
 
         mysqli_report(MYSQLI_REPORT_OFF);
         $this->conn = new mysqli(
-            $config["host"], $config["username"],
-            $config["password"], $config["db_name"]
+            $config["host"],
+            $config["username"],
+            $config["password"],
+            $config["db_name"]
         );
 
         if ($this->conn->connect_error) {
             error_log($this->conn->connect_error);
             throw new RuntimeException("Koneksi database gagal. Periksa config.php dan pastikan MySQL menyala.");
         }
+
         $this->conn->set_charset("utf8mb4");
     }
 
-    // Hanya untuk SQL tetap TANPA input pengguna.
     public function query($sql)
     {
         return $this->conn->query($sql);
@@ -51,6 +54,48 @@ class Database
         return $stmt->execute();
     }
 
+    // ---------- Auth ----------
+    
+public function findUserByEmail($email)
+{
+    $stmt = $this->conn->prepare(
+        "SELECT id, nama, email, password_hash, role
+         FROM users WHERE email = ? LIMIT 1"
+    );
+
+    if (!$stmt) {
+        throw new RuntimeException("SQL Cari Email: " . $this->conn->error);
+    }
+
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+
+    $result = $stmt->get_result();
+
+    return $result->fetch_assoc() ?: null;
+}
+
+
+    
+public function registerUser($nama, $email, $passwordHash)
+{
+    $role = "user";
+
+    $stmt = $this->conn->prepare(
+        "INSERT INTO users (nama, email, password_hash, role)
+         VALUES (?, ?, ?, ?)"
+    );
+
+    if (!$stmt) {
+        throw new RuntimeException("SQL Register: " . $this->conn->error);
+    }
+
+    $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
+
+    return $stmt->execute();
+}
+
+
     // ---------- data_barang ----------
     public function getAllBarang()
     {
@@ -63,7 +108,8 @@ class Database
         $stmt = $this->conn->prepare("SELECT * FROM data_barang WHERE id_barang = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
-        return $stmt->get_result()->fetch_assoc();   // null jika tidak ada
+
+        return $stmt->get_result()->fetch_assoc();
     }
 
     public function insertBarang($nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar)
@@ -72,11 +118,11 @@ class Database
             "INSERT INTO data_barang (nama, kategori, harga_jual, harga_beli, stok, gambar)
              VALUES (?, ?, ?, ?, ?, ?)"
         );
+
         $stmt->bind_param("ssddis", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar);
         return $stmt->execute();
     }
 
-    // $gambar = null berarti gambar lama tidak diubah
     public function updateBarang($id, $nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar = null)
     {
         if ($gambar !== null) {
@@ -84,14 +130,17 @@ class Database
                 "UPDATE data_barang SET nama=?, kategori=?, harga_jual=?, harga_beli=?, stok=?, gambar=?
                  WHERE id_barang=?"
             );
+
             $stmt->bind_param("ssddisi", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar, $id);
         } else {
             $stmt = $this->conn->prepare(
                 "UPDATE data_barang SET nama=?, kategori=?, harga_jual=?, harga_beli=?, stok=?
                  WHERE id_barang=?"
             );
+
             $stmt->bind_param("ssddii", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $id);
         }
+
         return $stmt->execute();
     }
 
