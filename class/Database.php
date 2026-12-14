@@ -4,6 +4,7 @@
  * Class Database: mengelola koneksi MySQLi dan operasi data.
  * Semua operasi yang menerima input memakai prepared statement.
  */
+
 class Database
 {
     protected $conn;
@@ -13,6 +14,7 @@ class Database
         require __DIR__ . '/../config.php';
 
         mysqli_report(MYSQLI_REPORT_OFF);
+
         $this->conn = new mysqli(
             $config["host"],
             $config["username"],
@@ -34,78 +36,104 @@ class Database
     }
 
     // ---------- users ----------
+
     public function getAllUsers()
     {
-        $result = $this->conn->query("SELECT id, nama, email FROM users ORDER BY id DESC");
+        $result = $this->conn->query(
+            "SELECT id, nama, email FROM users ORDER BY id DESC"
+        );
+
         return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     }
 
     public function insertUser($nama, $email)
     {
-        $stmt = $this->conn->prepare("INSERT INTO users (nama, email) VALUES (?, ?)");
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email) VALUES (?, ?)"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException("SQL Insert User: " . $this->conn->error);
+        }
+
         $stmt->bind_param("ss", $nama, $email);
         return $stmt->execute();
     }
 
     public function deleteUser($id)
     {
-        $stmt = $this->conn->prepare("DELETE FROM users WHERE id = ?");
+        $stmt = $this->conn->prepare(
+            "DELETE FROM users WHERE id = ?"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException("SQL Delete User: " . $this->conn->error);
+        }
+
         $stmt->bind_param("i", $id);
         return $stmt->execute();
     }
 
     // ---------- Auth ----------
-    
-public function findUserByEmail($email)
-{
-    $stmt = $this->conn->prepare(
-        "SELECT id, nama, email, password_hash, role
-         FROM users WHERE email = ? LIMIT 1"
-    );
 
-    if (!$stmt) {
-        throw new RuntimeException("SQL Cari Email: " . $this->conn->error);
+    public function findUserByEmail($email)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, nama, email, password_hash, role
+             FROM users WHERE email = ? LIMIT 1"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException("SQL Cari Email: " . $this->conn->error);
+        }
+
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        return $result->fetch_assoc() ?: null;
     }
 
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
+    public function registerUser($nama, $email, $passwordHash)
+    {
+        $role = "user";
 
-    $result = $stmt->get_result();
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, password_hash, role)
+             VALUES (?, ?, ?, ?)"
+        );
 
-    return $result->fetch_assoc() ?: null;
-}
+        if (!$stmt) {
+            throw new RuntimeException("SQL Register: " . $this->conn->error);
+        }
 
+        $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
 
-    
-public function registerUser($nama, $email, $passwordHash)
-{
-    $role = "user";
-
-    $stmt = $this->conn->prepare(
-        "INSERT INTO users (nama, email, password_hash, role)
-         VALUES (?, ?, ?, ?)"
-    );
-
-    if (!$stmt) {
-        throw new RuntimeException("SQL Register: " . $this->conn->error);
+        return $stmt->execute();
     }
-
-    $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
-
-    return $stmt->execute();
-}
-
 
     // ---------- data_barang ----------
+
     public function getAllBarang()
     {
-        $result = $this->conn->query("SELECT * FROM data_barang ORDER BY id_barang DESC");
+        $result = $this->conn->query(
+            "SELECT * FROM data_barang ORDER BY id_barang DESC"
+        );
+
         return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     }
 
     public function getBarang($id)
     {
-        $stmt = $this->conn->prepare("SELECT * FROM data_barang WHERE id_barang = ?");
+        $stmt = $this->conn->prepare(
+            "SELECT * FROM data_barang WHERE id_barang = ?"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException("SQL Get Barang: " . $this->conn->error);
+        }
+
         $stmt->bind_param("i", $id);
         $stmt->execute();
 
@@ -115,11 +143,27 @@ public function registerUser($nama, $email, $passwordHash)
     public function insertBarang($nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar)
     {
         $stmt = $this->conn->prepare(
-            "INSERT INTO data_barang (nama, kategori, harga_jual, harga_beli, stok, gambar)
-             VALUES (?, ?, ?, ?, ?, ?)"
+            "INSERT INTO data_barang
+            (nama, kategori, harga_jual, harga_beli, stok, gambar)
+            VALUES (?, ?, ?, ?, ?, ?)"
         );
 
-        $stmt->bind_param("ssddis", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar);
+        if (!$stmt) {
+            throw new RuntimeException(
+                "SQL Insert Barang gagal: " . $this->conn->error
+            );
+        }
+
+        $stmt->bind_param(
+            "ssddis",
+            $nama,
+            $kategori,
+            $hargaJual,
+            $hargaBeli,
+            $stok,
+            $gambar
+        );
+
         return $stmt->execute();
     }
 
@@ -127,18 +171,46 @@ public function registerUser($nama, $email, $passwordHash)
     {
         if ($gambar !== null) {
             $stmt = $this->conn->prepare(
-                "UPDATE data_barang SET nama=?, kategori=?, harga_jual=?, harga_beli=?, stok=?, gambar=?
+                "UPDATE data_barang
+                 SET nama=?, kategori=?, harga_jual=?, harga_beli=?, stok=?, gambar=?
                  WHERE id_barang=?"
             );
 
-            $stmt->bind_param("ssddisi", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar, $id);
+            if (!$stmt) {
+                throw new RuntimeException("SQL Update Barang: " . $this->conn->error);
+            }
+
+            $stmt->bind_param(
+                "ssddisi",
+                $nama,
+                $kategori,
+                $hargaJual,
+                $hargaBeli,
+                $stok,
+                $gambar,
+                $id
+            );
+
         } else {
             $stmt = $this->conn->prepare(
-                "UPDATE data_barang SET nama=?, kategori=?, harga_jual=?, harga_beli=?, stok=?
+                "UPDATE data_barang
+                 SET nama=?, kategori=?, harga_jual=?, harga_beli=?, stok=?
                  WHERE id_barang=?"
             );
 
-            $stmt->bind_param("ssddii", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $id);
+            if (!$stmt) {
+                throw new RuntimeException("SQL Update Barang: " . $this->conn->error);
+            }
+
+            $stmt->bind_param(
+                "ssddii",
+                $nama,
+                $kategori,
+                $hargaJual,
+                $hargaBeli,
+                $stok,
+                $id
+            );
         }
 
         return $stmt->execute();
@@ -146,8 +218,16 @@ public function registerUser($nama, $email, $passwordHash)
 
     public function deleteBarang($id)
     {
-        $stmt = $this->conn->prepare("DELETE FROM data_barang WHERE id_barang = ?");
+        $stmt = $this->conn->prepare(
+            "DELETE FROM data_barang WHERE id_barang = ?"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException("SQL Delete Barang: " . $this->conn->error);
+        }
+
         $stmt->bind_param("i", $id);
+
         return $stmt->execute();
     }
 

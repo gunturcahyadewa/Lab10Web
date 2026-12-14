@@ -64,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <p class="auth-link">
             Sudah punya akun?
-            <a href="/Lab10Web/auth/login">Login</a>
+            <a href="/Lab12Web/auth/login">Login</a>
         </p>
     </div>
 </div>

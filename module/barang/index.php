@@ -41,3 +41,21 @@ $data = $db->getAllBarang();
   </table></div>
 <?php endif; ?>
 </div>
+
+<div class="card" id="api-demo" data-url="<?= BASE_URL ?>/api/artikel.php">
+  <h3>Tambah barang via API</h3>
+  <form id="form-api" novalidate>
+    <input name="nama" placeholder="Nama barang">
+    <select name="kategori">
+      <option>Komputer</option><option>Elektronik</option><option>Hand Phone</option>
+    </select>
+    <input name="harga_jual" type="number" placeholder="Harga jual">
+    <input name="harga_beli" type="number" placeholder="Harga beli">
+    <input name="stok" type="number" placeholder="Stok">
+    <button class="btn">Simpan</button>
+  </form>
+  <p id="pesan-api"></p>
+  <h3>Daftar barang dari API</h3>
+  <div id="daftar-api"></div>
+</div>
+<script src="<?= BASE_URL ?>/assets/js/artikel-api.js"></script>

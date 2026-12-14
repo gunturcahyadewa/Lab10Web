@@ -1,125 +1,188 @@
-# Praktikum 11 — Autentikasi dan Manajemen Sesi PHP (`Lab10Web`)
+# Praktikum 12: Integrasi API dan Web Dinamis (REST API, JSON & Fetch/AJAX)
 
-- **Nama:** Guntur Cahyadewangga
-- **NIM:** 312510265
-- **Kelas:** I251C
+**Identitas Mahasiswa:**
 
-Pengembangan fitur autentikasi (registrasi, login, logout), manajemen session, serta pembatasan hak akses berbasis *role* di atas *base project* **Praktikum 10 (PHP OOP & Framework Modular)** menggunakan PHP, MySQL/MariaDB, dan URL rewrite.
+* **Nama:** Guntur Cahyadewangga
+* **NIM:** 312510265
+* **Kelas:** I251C
+* **Mata Kuliah:** Pemrograman Web
+* **Program Studi:** S1 Teknik Informatika
 
-## Struktur Direktori
+---
 
-    Lab10Web/
-    ├── .htaccess
-    ├── config.php
-    ├── index.php
-    ├── img/
-    │   ├── php.PNG
-    │   ├── s1.PNG
-    │   ├── s2.PNG
-    │   ├── s3.PNG
-    │   ├── s4.PNG
-    │   ├── s5.PNG
-    │   ├── s6.PNG
-    │   ├── s7.PNG
-    │   ├── s8.PNG
-    │   └── s9.PNG
-    ├── class/
-    │   ├── Auth.php
-    │   ├── Database.php
-    │   └── Form.php
-    ├── module/
-    │   ├── admin/
-    │   │   └── kelola.php
-    │   ├── artikel/
-    │   │   ├── index.php
-    │   │   ├── tambah.php
-    │   │   └── ubah.php
-    │   ├── auth/
-    │   │   ├── login.php
-    │   │   ├── logout.php
-    │   │   └── register.php
-    │   └── dashboard/
-    │       └── index.php
-    └── template/
-        ├── footer.php
-        ├── header.php
-        └── sidebar.php
+## Deskripsi Project
 
-## Konfigurasi Database & Skema Tabel `users`
+Project ini merupakan pengembangan lanjutan dari aplikasi PHP OOP Modular (Praktikum 10) dan Autentikasi/Manajemen Sesi (Praktikum 11). Pada Praktikum 12 ini, aplikasi diintegrasikan dengan **REST API** yang menghasilkan pertukaran data berformat **JSON**, serta menggunakan **Fetch API (AJAX)** pada sisi frontend untuk mengambil (`GET`) dan menambahkan (`POST`) data barang secara asynchronous tanpa memuat ulang halaman.
 
-1. Sesuaikan kredensial koneksi database pada `config.php` dan `class/Database.php` sesuai lingkungan lokal (database yang digunakan pada pengujian: `latihan_oop`).
-2. Pastikan tabel `users` memiliki kolom `password_hash` dan `role` (dengan nilai *default* `user` dan indeks `UNIQUE` pada `email`):
-   `ALTER TABLE users ADD COLUMN password_hash VARCHAR(255) NOT NULL, ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'user';`
+---
 
-> *Catatan:* Password disimpan menggunakan `password_hash()` dan diverifikasi dengan `password_verify()`; password asli tidak disimpan maupun ditampilkan di dokumentasi.
+## Struktur Direktori Project
 
-## Daftar Route Utama
+Penambahan direktori dan file baru pada base project (`Lab12Web`):
 
-| Route | Akses | Keterangan |
-| :--- | :--- | :--- |
-| `/auth/register` | Publik | Form pendaftaran akun baru & validasi duplikasi email |
-| `/auth/login` | Publik | Form login & pembuatan session setelah verifikasi password |
-| `/auth/logout` | Terautentikasi | Menghapus data session serta cookie session dan mengarahkan ke login |
-| `/dashboard/index` | Login (`user` / `admin`) | Halaman dashboard pengguna setelah login |
-| `/artikel/index` | Sesuai konfigurasi | Daftar artikel dari modul Praktikum 10 |
-| `/artikel/tambah` | Login | Tambah data artikel (terproteksi autentikasi) |
-| `/artikel/ubah` | Login | Ubah data artikel (terproteksi autentikasi) |
-| `/admin/kelola` | Khusus `admin` | Halaman pengelolaan khusus admin (mengembalikan HTTP `403` jika bukan `admin`) |
+> **Lab12Web/**
+> * **api/**
+> * `artikel.php` *(Endpoint REST API GET & POST data barang dalam format JSON)*
+> 
+> 
+> * **assets/**
+> * **css/** → `style.css`
+> * **js/** → `artikel-api.js` *(Script Fetch API untuk load data & submit form tanpa reload)*
+> 
+> 
+> * **class/**
+> * `Auth.php`, `Database.php`, `Form.php`
+> 
+> 
+> * **module/**
+> * **auth/**
+> * **barang/** → `index.php`, `tambah.php`
+> * **dashboard/**
+> 
+> 
+> * **template/**, `config.php`, `index.php`, `.htaccess`
+> * **image/**
+> * `s1.PNG`, `s2.PNG`, `s3.PNG`, `s4.PNG`
+> 
+> 
+> 
+> 
 
-## Akun Uji
+---
 
-| Nama Lengkap | Email | Role Awal | Role Setelah Uji Akses Admin | Password |
-| :--- | :--- | :--- | :--- | :--- |
-| Guntur Cahyadewangga | `guntur@gmail.com` | `user` | `admin` | *(tidak dicantumkan)* |
+## Cara Menjalankan Aplikasi
 
-## Langkah Menjalankan Aplikasi
+1. Pastikan **Apache** dan **MySQL/MariaDB** berjalan pada XAMPP/Laragon.
+2. Letakkan folder project `Lab12Web` di dalam direktori web server (`htdocs/` atau `www/`).
+3. Pastikan database dan tabel `barang` (beserta tabel `users` dari Praktikum 11) sudah tersedia dan sesuai dengan konfigurasi di `config.php`.
+4. Buka browser dan akses aplikasi melalui URL: `http://localhost/Lab12Web/`
+5. Lakukan **Login** terlebih dahulu agar sesi (`$_SESSION['user']`) aktif sebelum mengakses halaman **Data Barang** dan melakukan penambahan data melalui API.
 
-1. Letakkan folder proyek di direktori web server lokal (misalnya `htdocs/Lab10Web`) dan pastikan `mod_rewrite` aktif serta `RewriteBase` pada `.htaccess` sesuai dengan nama folder proyek.
-2. Jalankan layanan Apache dan MySQL/MariaDB, lalu siapkan database `latihan_oop` beserta tabel `users` dan tabel lain dari Praktikum 10.
-3. Akses aplikasi melalui browser di `http://localhost/Lab10Web/auth/register` atau `http://localhost/Lab10Web/auth/login`.
-4. Untuk menguji halaman `/Lab10Web/admin/kelola` dengan peran `admin`, ubah kolom `role` pada tabel `users` melalui phpMyAdmin (`UPDATE users SET role = 'admin' WHERE email = 'guntur@gmail.com';`).
+---
 
+## Dokumentasi Endpoint API
+
+**Base URL Endpoint:** `http://localhost/Lab12Web/api/artikel.php`
+
+### 1. Mengambil Daftar Barang (`GET`)
+
+* **Method:** `GET`
+* **Autentikasi:** Tidak wajib (Publik)
+* **Header:** `Accept: application/json`
+* **Response Sukses (`200 OK`):**
+
+> `{"success":true,"data":[{"id_barang":"3","nama":"Laptop","kategori":"Komputer","harga_jual":"8000000.00","harga_beli":"9000000.00","stok":"10","gambar":null}]}`
+
+### 2. Menambahkan Barang Baru (`POST`)
+
+* **Method:** `POST`
+* **Autentikasi:** Wajib Login (Menggunakan Session Cookie PHP `$_SESSION['user']`)
+* **Header:** `Content-Type: application/json`
+* **Request Body (JSON Payload):**
+
+> `{"nama":"Laptop","kategori":"Komputer","harga_jual":8000000,"harga_beli":9000000,"stok":10}`
+
+* **Response Sukses (`201 Created`):**
+
+> `{"success":true,"message":"Barang berhasil ditambahkan","id":3}`
+
+* **Response Error Validasi (`400 Bad Request`):**
+
+> `{"success":false,"message":"Data tidak lengkap atau tidak valid"}`
+
+* **Response Belum Login (`401 Unauthorized`):**
+
+> `{"success":false,"message":"Silakan login terlebih dahulu"}`
+
+---
+
+## Keamanan Dasar API yang Diterapkan
+
+1. **Autentikasi Endpoint Tulis (`POST`):** Mengecek ketersediaan `$_SESSION['user']` sebelum memproses penyimpanan data. Jika belum login, server mengembalikan status `401 Unauthorized` dalam format JSON (bukan redirect HTML).
+2. **Validasi Input Sisi Server:** Memastikan field wajib (`nama`, `kategori`, `harga_jual`, `harga_beli`, `stok`) terisi dan valid sebelum dijalankan ke query database (`400 Bad Request`).
+3. **Prepared Statement:** Menggunakan MySQLi `prepare()` dan `bind_param()` untuk mencegah serangan SQL Injection.
+4. **Content-Type & Error Handling:** Menetapkan header `Content-Type: application/json; charset=utf-8` dan menyembunyikan pesan error internal database dengan status `500 Internal Server Error` yang aman.
+
+---
+
+## Hasil Pengujian & Screenshot
+
+### 1. Tampilan Awal & Pengisian Form Tambah Barang via API (`GET 200 OK`)
+
+![Pengisian Form API](image/s1.PNG)
+
+Halaman memuat state awal ("Belum ada barang.") menggunakan Fetch API saat halaman dibuka (`artikel.php` status `200`), lalu form diisi dengan data barang baru (`Laptop`, kategori `Komputer`, harga jual `8000000`, harga beli `9000000`, stok `10`).
+
+### 2. Proses Simpan Data Tanpa Reload Halaman (`POST 201 Created`)
+
+![Hasil Simpan POST 201](image/s2.PNG)
+
+Setelah tombol **Simpan** ditekan, Fetch mengirim request `POST` dengan status **`201 Created`**, menampilkan pesan *"Barang berhasil ditambahkan"*, dan langsung memuat ulang daftar barang secara dinamis (`GET 200 OK`) tanpa me-refresh halaman.
+
+### 3. Output JSON Murni dari Endpoint API
+
+![Output JSON Endpoint](image/s3.PNG)
+
+Akses langsung ke `http://localhost/Lab12Web/api/artikel.php` menampilkan response JSON yang valid dan bersih tanpa campuran tag HTML template.
+
+### 4. Pengujian Validasi Input Tidak Valid (`POST 400 Bad Request`)
+
+![Uji Validasi 400 Bad Request](image/s4.PNG)
+
+Ketika tombol **Simpan** ditekan dalam keadaan input kosong/tidak lengkap, server menolak request dengan status **`400 Bad Request`** dan frontend menampilkan pesan error *"Gagal: Data tidak lengkap atau tidak valid"*.
+
+---
 ## Pertanyaan Pemahaman
 
-1. **Perbedaan autentikasi dan otorisasi:** Autentikasi memverifikasi identitas pengguna (siapa dia, misalnya lewat email dan password saat login), sedangkan otorisasi menentukan hak akses pengguna tersebut (boleh mengakses fitur atau route apa saja, misalnya `user` vs `admin`).
-2. **Mengapa password tidak boleh disimpan sebagai teks biasa:** Jika database bocor atau terekspos, password asli pengguna langsung terbaca dan berisiko dipakai menyerang akun lain jika pengguna memakai password yang sama.
-3. **Perbedaan `password_hash()` dan `password_verify()`:** `password_hash()` berfungsi mengacak/meng-hash password (dengan *salt* dan algoritma aman) saat registrasi/simpan ke database, sedangkan `password_verify()` berfungsi mencocokkan password inputan saat login dengan hash yang tersimpan di database.
-4. **Fungsi `session_start()` dan mengapa dipanggil sebelum output:** `session_start()` memulai atau melanjutkan sesi PHP agar `$_SESSION` bisa dipakai. Dipanggil sebelum output HTML/teks agar header HTTP (seperti `Set-Cookie` untuk session ID) tidak gagal dikirim akibat *headers already sent*.
-5. **Mengapa `session_regenerate_id(true)` dipanggil setelah login:** Untuk mengganti ID session lama menjadi ID baru setelah status autentikasi berubah (dari tamu menjadi terlogin) serta menghapus session lama, sehingga mencegah serangan *session fixation*.
-6. **Data apa yang layak disimpan ke session:** Data identitas/status sesi yang ringan dan aman, seperti `user_id`, `nama`, `email`, dan `role` (serta status login). Jangan simpan password atau data sensitif berlebih.
-7. **Mengapa route dashboard harus diperiksa di sisi server:** Karena tampilan *frontend*/URL/cookie bisa dimanipulasi atau diakses langsung oleh pengguna; pengecekan di server memastikan akses benar-benar ditolak sebelum halaman/data sensitif dirender.
-8. **Perbedaan menyembunyikan menu dan membatasi akses route:** Menyembunyikan menu hanya mengatur tampilan navigasi di UI agar rapi/relevan, sedangkan membatasi akses route adalah perlindungan keamanan di backend/router yang benar-benar memblokir permintaan langsung ke URL tersebut jika belum login atau tidak berhak.
-9. **Mengapa role tidak boleh dipilih bebas saat registrasi publik:** Agar pengguna umum tidak bisa mendaftarkan diri langsung sebagai `admin` dan mengambil alih hak akses pengelolaan sistem.
-10. **Alur login hingga dashboard ditampilkan:** Pengguna mengirim email dan password di `/auth/login` -> server memverifikasi kredensial dan mencocokkan password dengan `password_verify()` -> jika valid, `session_regenerate_id(true)` dijalankan dan data user disimpan ke `$_SESSION` -> redirect ke `/dashboard/index` -> router memeriksa session login di server -> halaman dashboard ditampilkan sesuai data user.
+1. **Apa perbedaan API dan REST API?**
+   * **API (Application Programming Interface)** adalah antarmuka komunikasi antarperangkat lunak secara umum agar dua aplikasi bisa bertukar data atau fungsi.
+   * **REST API** adalah gaya perancangan (*architectural style*) spesifik dari API yang berbasis resource dan memanfaatkan protokol HTTP standar (`GET`, `POST`, `PUT`/`PATCH`, `DELETE`) dengan format data ringan seperti JSON.
 
-## Dokumentasi Pengujian (`img/`)
+2. **Apa fungsi endpoint?**
+   * Endpoint berfungsi sebagai alamat URL spesifik yang mewakili suatu *resource* di server untuk menerima, memproses, dan mengembalikan respons atas *request* dari *client* (contoh: `/api/artikel.php`).
 
-### 1. Pengisian Form Registrasi Akun Baru (`/Lab10Web/auth/register`)
-![Form Registrasi](img/s1.PNG)
+3. **Jelaskan perbedaan GET, POST, PUT/PATCH, dan DELETE.**
+   * **GET:** Mengambil atau membaca data dari server tanpa mengubah data.
+   * **POST:** Mengirim data baru ke server untuk membuat *resource* baru.
+   * **PUT:** Memperbarui atau mengganti seluruh data dari suatu *resource* yang sudah ada.
+   * **PATCH:** Memperbarui sebagian atribut/field tertentu saja dari suatu *resource*.
+   * **DELETE:** Menghapus data atau *resource* tertentu dari server.
 
-### 2. Penolakan Registrasi Email Duplikat (`Email sudah terdaftar.`)
-![Registrasi Gagal](img/s2.PNG)
+4. **Mengapa API sering menggunakan JSON?**
+   * Karena JSON (*JavaScript Object Notation*) ringan, mudah dibaca oleh manusia maupun mesin, berukuran kecil (hemat *bandwidth*), serta didukung secara bawaan (*native*) oleh JavaScript di browser dan berbagai bahasa pemrograman *backend* seperti PHP.
 
-### 3. Data Tersimpan di Tabel `users` Database `latihan_oop`
-![Database phpMyAdmin](img/php.PNG)
+5. **Apa perbedaan request body JSON dengan form-urlencoded?**
+   * **JSON (`application/json`):** Mengirim data dalam struktur objek/array bersarang yang mempertahankan tipe data asli (angka, boolean, string, null) dan dibaca di PHP melalui `file_get_contents('php://input')`.
+   * **Form-urlencoded (`application/x-www-form-urlencoded`):** Mengirim data sebagai pasangan *key-value* datar yang dipisahkan tanda `&` (seperti query string URL) dan otomatis diparsing oleh PHP ke dalam array `$_POST`.
 
-### 4. Tampilan Halaman Login (`/Lab10Web/auth/login`)
-![Halaman Login](img/s3.PNG)
+6. **Mengapa `response.ok` perlu diperiksa sebelum memproses Fetch?**
+   * Karena `fetch()` hanya melempar *error* (`reject`) jika terjadi kegagalan jaringan (misalnya server mati atau offline), bukan saat server membalas dengan kode status HTTP error seperti `400`, `401`, `404`, atau `500`. Pemeriksaan `response.ok` memastikan kode hanya memproses data jika status HTTP berada di rentang sukses (`200–299`).
 
-### 5. Validasi Login Gagal (`Email atau password tidak sesuai.`)
-![Login Gagal](img/s4.PNG)
+7. **Apa fungsi `JSON.stringify()` dan `response.json()`?**
+   * **`JSON.stringify()`:** Mengubah objek atau array JavaScript menjadi teks string berformat JSON agar dapat dikirim di dalam *body request* HTTP.
+   * **`response.json()`:** Membaca aliran *body response* HTTP berformat teks JSON dari server dan menguraikannya (*parse*) kembali menjadi objek JavaScript yang siap dipakai di kode frontend.
 
-### 6. Dashboard Berhasil Terbuka sebagai `user`
-![Dashboard User](img/s5.PNG)
+8. **Mengapa POST harus divalidasi di server?**
+   * Karena validasi di sisi *client* (HTML/JavaScript) sangat mudah dilewati atau dimanipulasi menggunakan DevTools, Postman, atau cURL. Validasi server menjamin integritas data, mencegah data kosong/rusak masuk ke database, dan menjaga keamanan aplikasi.
 
-### 7. Kembali ke Halaman Login (`/Lab10Web/auth/login`)
-![Login Kembali](img/s6.PNG)
+9. **Mengapa API berbasis session cookie perlu mempertimbangkan CSRF?**
+   * Karena browser secara otomatis mengirimkan *cookie* sesi pada setiap *request* ke domain tujuan, termasuk jika *request* tersebut dipicu diam-diam oleh situs berbahaya lain saat pengguna sedang login. Tanpa perlindungan CSRF (seperti token CSRF atau atribut `SameSite` cookie), penyerang dapat memalsukan aksi perubahan data atas nama pengguna.
 
-### 8. Penolakan Akses `/Lab10Web/admin/kelola` (`403 - Anda tidak memiliki hak akses.`)
-![Akses Ditolak 403](img/s7.PNG)
+10. **Apa perbedaan status 401, 403, 404, dan 500?**
+    * **401 Unauthorized:** *Client* belum terautentikasi (belum login atau sesi/token tidak valid).
+    * **403 Forbidden:** *Client* sudah terautentikasi, tetapi tidak memiliki hak akses (*otorisasi*) untuk mengakses resource tersebut.
+    * **404 Not Found:** URL endpoint atau data/resource yang diminta tidak ditemukan di server.
+    * **500 Internal Server Error:** Terjadi kesalahan tak terduga di sisi server (misalnya error kode PHP atau koneksi database gagal).
 
-### 9. Dashboard Setelah Role Diperbarui Menjadi `admin`
-![Dashboard Admin](img/s8.PNG)
+---
+## Kendala & Langkah Debugging
 
-### 10. Halaman `Kelola (Khusus Admin)` Berhasil Dibuka
-![Halaman Kelola Admin](img/s9.PNG)
+1. **Penyesuaian Struktur Tabel Database:**
+
+* **Kendala:** Contoh pada modul menggunakan tabel `artikel` (`judul`, `isi`), sedangkan base project menggunakan tabel `barang` (`nama`, `kategori`, `harga_jual`, `harga_beli`, `stok`).
+* **Solusi:** Menyesuaikan query `SELECT` dan `INSERT` di `api/artikel.php`, payload JSON di `artikel-api.js`, serta elemen input form di `module/barang/index.php` agar sesuai dengan kolom tabel `barang`.
+
+2. **Asset CSS 404 pada Sub-route:**
+
+* **Kendala:** Terlihat pada tab Network terdapat request `style.css` yang berstatus `404` karena pemanggilan path relatif pada URL routing `/barang/index`.
+* **Solusi:** Memastikan pemanggilan aset statis (`.css` dan `.js`) menggunakan absolute path dari root project (`/Lab12Web/assets/...`).

@@ -3,7 +3,7 @@
 ob_start();
 session_start();
 
-define("BASE_URL", "/Lab10Web");
+define("BASE_URL", "/Lab12Web");
 
 // Memanggil class
 require_once __DIR__ . "/class/Database.php";

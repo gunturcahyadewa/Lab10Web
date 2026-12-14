@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 "role" => $user["role"]
             ];
 
-            header("Location: /Lab10Web/dashboard/index");
+            header("Location: /Lab12Web/dashboard/index");
             exit;
 
         } else {
@@ -60,7 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <p class="auth-link">
             Belum punya akun?
-            <a href="/Lab10Web/auth/register">Registrasi</a>
+            <a href="/Lab12Web/auth/register">Registrasi</a>
         </p>
     </div>
 </div>

@@ -32,7 +32,7 @@ $user = Auth::user();
             <strong><?= htmlspecialchars($user["role"], ENT_QUOTES, "UTF-8") ?></strong>
         </div>
 
-        <a class="logout-button" href="/Lab10Web/auth/logout">
+        <a class="logout-button" href="/Lab12Web/auth/logout">
             Logout
         </a>
     </div>
